@@ -48,16 +48,19 @@ function WorkspacesPageContent() {
         if (selectedCity !== "All") params.set("city", selectedCity);
         if (selectedType !== "All") params.set("type", selectedType);
         if (searchParam) params.set("search", searchParam);
+        params.set("limit", "200");
 
         const res = await fetch(`/api/workspaces?${params.toString()}`);
         if (res.ok) {
           const data = await res.json();
-          if (data.items && Array.isArray(data.items) && data.items.length > 0) {
+          if (data.items && Array.isArray(data.items)) {
             if (isMounted) {
               setLiveWorkspaces(
                 data.items.map((item: any) => ({
                   id: item.id,
                   slug: item.slug || item.id,
+                  shortId: item.shortId,
+                  url: item.url,
                   title: item.title,
                   city: item.city,
                   locality: item.location,
@@ -69,6 +72,8 @@ function WorkspacesPageContent() {
                       ? "Virtual Office"
                       : item.type === "MANAGED_OFFICE"
                       ? "Managed Office"
+                      : item.type === "COMMERCIAL_OFFICE"
+                      ? "Commercial / Office Space"
                       : item.type,
                   price: item.priceDisplay || `₹${item.priceMonthly}/mo`,
                   rating: item.rating || 4.8,

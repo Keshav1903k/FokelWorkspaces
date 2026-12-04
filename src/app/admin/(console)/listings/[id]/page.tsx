@@ -1,7 +1,6 @@
 import { getAdminListingDetail } from "@/server/services/admin.service";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import Image from "next/image";
 import {
   Building2,
   ChevronLeft,
@@ -16,8 +15,11 @@ import {
   ExternalLink,
   ShieldCheck,
   AlertCircle,
+  Pencil,
 } from "lucide-react";
 import ListingReviewActions from "./ListingReviewActions";
+import ListingDeleteButton from "../ListingDeleteButton";
+import { getWorkspaceUrl } from "@/lib/workspace-url";
 
 export const dynamic = "force-dynamic";
 
@@ -70,16 +72,31 @@ export default async function AdminListingDetailPage({ params }: ListingDetailPa
           </div>
         </div>
 
-        {/* Live link if published */}
-        {isPublished && (
+        {/* Action buttons & Live link */}
+        <div className="flex flex-wrap items-center gap-2.5">
+          {isPublished && (
+            <Link
+              href={getWorkspaceUrl(listing as any)}
+              target="_blank"
+              className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-zinc-800 text-xs font-medium text-zinc-300 hover:text-white border border-zinc-700 hover:border-zinc-600 transition-colors"
+            >
+              View Live Listing <ExternalLink className="w-3.5 h-3.5" />
+            </Link>
+          )}
           <Link
-            href={`/workspaces/${listing.slug}`}
-            target="_blank"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-800 text-xs font-medium text-zinc-300 hover:text-white border border-zinc-700 hover:border-zinc-600 transition-colors"
+            href={`/admin/listings/${listing.id}/edit`}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-orange-600 hover:bg-orange-500 text-white text-xs font-semibold transition-colors shadow-sm"
           >
-            View Live Listing <ExternalLink className="w-3.5 h-3.5" />
+            <Pencil className="w-3.5 h-3.5" />
+            Edit Property
           </Link>
-        )}
+          <ListingDeleteButton
+            listingId={listing.id}
+            listingTitle={listing.title}
+            redirectOnDelete={true}
+            compact={false}
+          />
+        </div>
       </div>
 
       {/* Review Notes Callout if rejected */}
@@ -238,17 +255,15 @@ export default async function AdminListingDetailPage({ params }: ListingDetailPa
               </div>
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                {listing.images.map((img, idx) => (
+                {listing.images.map((img: any, idx: number) => (
                   <div
                     key={img.id}
                     className="relative aspect-video rounded-xl overflow-hidden bg-zinc-950 border border-zinc-800 group"
                   >
-                    <Image
+                    <img
                       src={img.previewUrl || img.url}
                       alt={img.altText || `Photo ${idx + 1}`}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 50vw"
-                      className="object-cover group-hover:scale-105 transition-transform duration-300"
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
                     />
                     <div className="absolute top-2 left-2 bg-black/70 backdrop-blur-md px-2 py-0.5 rounded text-[10px] font-medium text-white">
                       {img.isPrimary ? "Primary Photo" : `Photo ${idx + 1}`}

@@ -58,11 +58,6 @@ const nextConfig: NextConfig = {
         permanent: true,
       },
       {
-        source: "/list-space",
-        destination: "/workspaces/list-space",
-        permanent: true,
-      },
-      {
         source: "/services",
         destination: "/solutions",
         permanent: true,

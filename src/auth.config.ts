@@ -13,9 +13,12 @@ export const authConfig = {
       const userRole = (auth?.user as any)?.role;
       const { pathname } = nextUrl;
 
-      // Protect Admin routes
-      if (pathname.startsWith("/admin")) {
-        return isLoggedIn && userRole === "ADMIN";
+      // Protect Admin routes (allow /admin/login itself)
+      if (pathname.startsWith("/admin") && pathname !== "/admin/login") {
+        if (!isLoggedIn) {
+          return Response.redirect(new URL("/admin/login", nextUrl));
+        }
+        return userRole === "ADMIN";
       }
 
       // Protect Partner routes

@@ -53,6 +53,7 @@ export function WorkspaceDetailView({ idOrSlug }: WorkspaceDetailViewProps) {
   });
   const [selectedImage, setSelectedImage] = useState<string>("");
   const [loading, setLoading] = useState(true);
+  const [notFoundError, setNotFoundError] = useState(false);
   const [bookingSuccess, setBookingSuccess] = useState(false);
   const [bookingError, setBookingError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -67,6 +68,11 @@ export function WorkspaceDetailView({ idOrSlug }: WorkspaceDetailViewProps) {
     async function fetchSpace() {
       try {
         const res = await fetch(`/api/workspaces/${idOrSlug}`);
+        if (res.status === 404 && isMounted) {
+          setNotFoundError(true);
+          setLoading(false);
+          return;
+        }
         if (res.ok) {
           const data = await res.json();
           if (data && (data.id || data.slug) && isMounted) {
@@ -210,6 +216,24 @@ export function WorkspaceDetailView({ idOrSlug }: WorkspaceDetailViewProps) {
   const amenitiesToDisplay = (space.amenities && space.amenities.length > 0)
     ? space.amenities
     : DEFAULT_AMENITIES;
+
+  if (notFoundError) {
+    return (
+      <div className="min-h-[70vh] flex flex-col items-center justify-center bg-[#FAF8F5] px-6 text-center">
+        <Building2 className="w-12 h-12 text-slate-300 mb-3" />
+        <h1 className="text-2xl font-bold text-[#18191C] mb-2">Workspace Unavailable</h1>
+        <p className="text-sm text-[#5C5D61] max-w-md mb-6">
+          This workspace listing has been removed or is no longer active. Explore other verified spaces across India.
+        </p>
+        <Link
+          href="/workspaces"
+          className="px-5 py-2.5 bg-primary hover:bg-[#A93E1B] text-white text-xs font-semibold rounded-sm transition-colors"
+        >
+          Browse All Workspaces →
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col min-h-screen bg-[#FAF8F5] pt-24 pb-20">

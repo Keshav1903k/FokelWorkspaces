@@ -1,5 +1,6 @@
 "use client";
 
+import { useState, useEffect } from "react";
 import { motion } from "framer-motion";
 import { WORKSPACES } from "@/constants/data";
 import { MapPin, ArrowRight } from "lucide-react";
@@ -7,7 +8,53 @@ import { getWorkspaceUrl } from "@/lib/workspace-url";
 import Link from "next/link";
 
 export function FeaturedOfficeSpaces() {
-  const featuredSpaces = WORKSPACES.slice(0, 4);
+  const [featuredSpaces, setFeaturedSpaces] = useState<any[]>(() => WORKSPACES.slice(0, 4));
+  const [totalWorkspaces, setTotalWorkspaces] = useState<number>(WORKSPACES.length);
+
+  useEffect(() => {
+    let active = true;
+    fetch("/api/workspaces?limit=4")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data) return;
+        if (Array.isArray(data.items) && data.items.length > 0) {
+          setFeaturedSpaces(
+            data.items.map((item: any) => ({
+              id: item.id,
+              slug: item.slug || item.id,
+              shortId: item.shortId,
+              url: item.url,
+              title: item.title,
+              city: item.city,
+              locality: item.location,
+              location: item.location,
+              type:
+                item.type === "COWORKING"
+                  ? "Coworking Space"
+                  : item.type === "VIRTUAL_OFFICE"
+                  ? "Virtual Office"
+                  : item.type === "MANAGED_OFFICE"
+                  ? "Managed Office"
+                  : item.type === "COMMERCIAL_OFFICE"
+                  ? "Commercial / Office Space"
+                  : item.type,
+              price: item.priceDisplay || `₹${item.priceMonthly}/mo`,
+              image:
+                item.primaryImage ||
+                item.images?.[0]?.url ||
+                "https://images.unsplash.com/photo-1497215728101-856f4ea42174",
+            }))
+          );
+        }
+        if (typeof data.pagination?.total === "number") {
+          setTotalWorkspaces(data.pagination.total);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
 
   return (
     <section className="py-16 bg-[#FAF8F5] border-b border-[#E3DDD3]">
@@ -16,7 +63,7 @@ export function FeaturedOfficeSpaces() {
         {/* Trust Stats Bar - Centered at the top of the section */}
         <div className="flex flex-wrap items-center justify-center gap-8 sm:gap-16 md:gap-24 mb-14 pb-12 border-b border-[#E3DDD3] text-center">
           <div>
-            <span className="text-2xl sm:text-3xl font-bold text-[#18191C] block tracking-tight">63</span>
+            <span className="text-2xl sm:text-3xl font-bold text-[#18191C] block tracking-tight">{totalWorkspaces}</span>
             <span className="text-xs sm:text-sm text-[#6E6E73] font-medium mt-1 block">Verified workspaces</span>
           </div>
           <div className="hidden sm:block w-px h-8 bg-[#E3DDD3]" />

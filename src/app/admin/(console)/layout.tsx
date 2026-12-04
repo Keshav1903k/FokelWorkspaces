@@ -12,6 +12,7 @@ import {
   User,
 } from "lucide-react";
 import AdminNavLinks from "./components/AdminNavLinks";
+import { AdminSignOutButton } from "./components/AdminSignOutButton";
 
 export const metadata = {
   title: "Admin Dashboard | Officera",
@@ -40,16 +41,15 @@ export default async function AdminLayout({
       <aside className="w-full md:w-64 bg-zinc-900/80 border-b md:border-b-0 md:border-r border-zinc-800 backdrop-blur-md flex flex-col shrink-0">
         {/* Brand Header */}
         <div className="p-6 border-b border-zinc-800 flex items-center justify-between">
-          <Link href="/admin" className="flex items-center gap-3 group">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-orange-600 to-amber-500 flex items-center justify-center font-bold text-white shadow-lg shadow-orange-500/20 group-hover:scale-105 transition-transform">
-              <ShieldCheck className="w-5 h-5" />
-            </div>
-            <div>
-              <span className="font-bold text-lg tracking-tight text-white block">Officera</span>
-              <span className="text-[10px] font-semibold tracking-wider uppercase text-orange-400 bg-orange-500/10 px-1.5 py-0.5 rounded border border-orange-500/20">
-                Admin Console
-              </span>
-            </div>
+          <Link href="/admin" className="flex flex-col items-start gap-2 group">
+            <img
+              src="/images/logo-dark.png"
+              alt="Officera"
+              className="h-8 w-auto object-contain transition-opacity duration-200 group-hover:opacity-85"
+            />
+            <span className="text-[10px] font-semibold tracking-wider uppercase text-orange-400 bg-orange-500/10 px-2 py-0.5 rounded border border-orange-500/20">
+              Admin Console
+            </span>
           </Link>
         </div>
 
@@ -105,6 +105,7 @@ export default async function AdminLayout({
               Public Catalog
               <ExternalLink className="w-3.5 h-3.5" />
             </Link>
+            <AdminSignOutButton />
           </div>
         </header>
 

@@ -67,14 +67,23 @@ function AdminLoginForm() {
   return (
     <div className="w-full max-w-md bg-zinc-900 border border-zinc-800 rounded-3xl p-8 shadow-2xl relative z-10 space-y-6 text-white">
       {/* Brand Header */}
-      <div className="text-center space-y-2">
-        <div className="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-tr from-orange-600 to-amber-500 flex items-center justify-center font-bold text-white shadow-lg shadow-orange-500/20 mb-3">
-          <ShieldCheck className="w-6 h-6" />
+      <div className="text-center space-y-2.5">
+        <Link href="/" className="inline-block mb-1">
+          <img
+            src="/images/logo-dark.png"
+            alt="Officera"
+            className="h-9 w-auto object-contain mx-auto"
+          />
+        </Link>
+        <div>
+          <span className="inline-block text-[10px] font-semibold tracking-wider uppercase text-orange-400 bg-orange-500/10 px-2 py-0.5 rounded border border-orange-500/20 mb-1.5">
+            Admin Console
+          </span>
+          <h1 className="text-xl font-bold tracking-tight text-white">Officera Operations</h1>
+          <p className="text-xs text-zinc-400 mt-0.5">
+            Internal administrative console for property management & operations
+          </p>
         </div>
-        <h1 className="text-xl font-bold tracking-tight text-white">Officera Operations</h1>
-        <p className="text-xs text-zinc-400">
-          Internal administrative console for listings verification & operations
-        </p>
       </div>
 
       {errorMessage && (

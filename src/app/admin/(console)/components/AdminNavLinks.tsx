@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
   Building2,
+  PlusCircle,
   CalendarCheck,
   PhoneCall,
   ScrollText,
@@ -18,10 +19,16 @@ const NAV_ITEMS = [
     exact: true,
   },
   {
-    name: "Listings Queue",
+    name: "Listed Properties",
     href: "/admin/listings",
     icon: Building2,
-    exact: false,
+    exact: true,
+  },
+  {
+    name: "List New Space",
+    href: "/admin/listings/new",
+    icon: PlusCircle,
+    exact: true,
   },
   {
     name: "Tour Bookings",

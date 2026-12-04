@@ -9,6 +9,7 @@ import {
   ArrowRight,
   ShieldCheck,
   Activity,
+  PlusCircle,
 } from "lucide-react";
 
 export const dynamic = "force-dynamic";
@@ -79,12 +80,19 @@ export default async function AdminOverviewPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <Link
-            href="/admin/listings?status=PENDING_REVIEW"
+            href="/admin/listings/new"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-zinc-700 text-white font-semibold text-sm transition-all"
+          >
+            <PlusCircle className="w-4 h-4 text-orange-400" />
+            List New Space
+          </Link>
+          <Link
+            href="/admin/listings"
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-orange-600 hover:bg-orange-500 text-white font-semibold text-sm transition-all shadow-lg shadow-orange-600/20 hover:scale-[1.02]"
           >
-            Review Pending Submissions
+            Manage Properties
             <ArrowRight className="w-4 h-4" />
           </Link>
         </div>

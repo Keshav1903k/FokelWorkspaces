@@ -75,10 +75,10 @@ export function Footer() {
               For businesses
             </h4>
             <ul className="flex flex-col gap-2 text-white/70">
-              <li><Link href="/workspaces/list-space" className="hover:text-white transition-colors">List your workspace</Link></li>
               <li><Link href="/solutions/business-registration" className="hover:text-white transition-colors">Enterprise managed suites</Link></li>
               <li><Link href="/pricing" className="hover:text-white transition-colors">Pricing plans</Link></li>
               <li><Link href="/contact" className="hover:text-white transition-colors">Partner program</Link></li>
+              <li><Link href="/workspaces" className="hover:text-white transition-colors">Explore all hubs</Link></li>
             </ul>
           </div>
 
@@ -88,6 +88,7 @@ export function Footer() {
             </h4>
             <ul className="flex flex-col gap-2 text-white/70">
               <li><Link href="/about-us" className="hover:text-white transition-colors">About Officera</Link></li>
+              <li><Link href="/blogs" className="hover:text-white transition-colors">Blogs & insights</Link></li>
               <li><Link href="/contact" className="hover:text-white transition-colors">Contact support</Link></li>
               <li><Link href="/about-us" className="hover:text-white transition-colors">Privacy policy</Link></li>
               <li><Link href="/about-us" className="hover:text-white transition-colors">Terms of service</Link></li>

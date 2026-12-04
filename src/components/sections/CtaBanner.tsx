@@ -12,7 +12,7 @@ export function CtaBanner() {
           
           <div className="lg:col-span-8 flex flex-col items-start gap-4">
             <h2 className="text-3xl sm:text-4xl font-bold leading-tight tracking-tight text-white">
-              Have a space worth listing?
+              Partner with Officera
             </h2>
             <p className="text-sm sm:text-base text-white/80 max-w-2xl leading-relaxed">
               Put your commercial property, coworking desks, or managed office floors in front of businesses actively looking for their next office.
@@ -26,17 +26,17 @@ export function CtaBanner() {
                 <TrendingUp className="w-4 h-4 text-primary" /> Higher occupancy rates
               </span>
               <span className="flex items-center gap-2">
-                <Users className="w-4 h-4 text-primary" /> Zero upfront listing fee
+                <Users className="w-4 h-4 text-primary" /> Dedicated onboarding team
               </span>
             </div>
           </div>
 
           <div className="lg:col-span-4 flex lg:justify-end">
             <Link
-              href="/workspaces/list-space"
+              href="/contact"
               className="w-full sm:w-auto bg-primary hover:bg-[#A93E1B] text-white px-7 py-3.5 rounded-sm text-xs font-semibold flex items-center justify-center gap-2 transition-all shadow-md group cursor-pointer"
             >
-              <span>List your workspace →</span>
+              <span>Connect with our team →</span>
             </Link>
           </div>
 

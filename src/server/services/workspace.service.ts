@@ -1,36 +1,40 @@
-import { db } from "../db";
+import { db, withDbTimeout } from "../db";
 import { Prisma, WorkspaceType, ListingStatus } from "@prisma/client";
 import { WorkspaceFilterInput } from "@/lib/validations/workspace.schema";
 import { WORKSPACES } from "@/constants/data";
+import {
+  getEffectiveWorkspaces,
+  findEffectiveWorkspace,
+  StoredWorkspaceRecord,
+} from "../workspace-store";
 
-function formatFallbackWorkspace(ws: any) {
-  let mappedType: string = "COWORKING";
-  if (ws.type?.toLowerCase().includes("virtual")) mappedType = "VIRTUAL_OFFICE";
-  else if (ws.type?.toLowerCase().includes("managed")) mappedType = "MANAGED_OFFICE";
-  else if (ws.type?.toLowerCase().includes("commercial")) mappedType = "COMMERCIAL_OFFICE";
-
+function formatStoredWorkspace(ws: StoredWorkspaceRecord) {
   const imgList =
     ws.images && ws.images.length > 0
       ? ws.images
-      : [ws.image || "https://images.unsplash.com/photo-1497215728101-856f4ea42174"];
+      : ["https://images.unsplash.com/photo-1497215728101-856f4ea42174"];
 
   return {
     id: ws.id,
-    title: ws.title || ws.name,
-    name: ws.title || ws.name,
+    title: ws.title,
+    name: ws.title,
     slug: ws.slug,
-    type: mappedType,
+    shortId: ws.shortId,
+    url: ws.url,
+    type: ws.type,
     city: ws.city,
-    location: ws.location || ws.locality,
-    address: ws.address || `${ws.location || ws.locality}, ${ws.city}`,
+    location: ws.location,
+    address: ws.address || `${ws.location}, ${ws.city}`,
+    state: ws.state,
     pincode: ws.pincode,
     description: ws.description,
-    priceMonthly: ws.priceMonthly || ws.startingPrice,
+    priceDisplay: ws.priceDisplay,
+    priceMonthly: ws.priceMonthly,
     priceDaily: null,
     priceHourly: null,
-    capacity: ws.totalCapacity || ws.capacity || 50,
+    capacity: ws.capacity || 50,
     rating: ws.rating || 4.8,
-    reviewCount: ws.reviewCount || 120,
+    reviewCount: 120,
     amenitiesList: ws.amenities || [],
     primaryImage: imgList[0],
     images: imgList.map((url: string, idx: number) => ({
@@ -41,8 +45,8 @@ function formatFallbackWorkspace(ws: any) {
     amenities: (ws.amenities || []).map((name: string) => ({ amenity: { name } })),
     partner: {
       id: "partner-officera",
-      name: "Officera Workspace Partner",
-      email: "partner@officera.in",
+      name: ws.partnerName || "Officera Workspace Partner",
+      email: ws.partnerEmail || "partner@officera.in",
       image: null,
     },
     reviews: [],
@@ -114,41 +118,50 @@ export async function getWorkspaces(filters: WorkspaceFilterInput) {
 
     const skip = (page - 1) * limit;
 
-    const dbQueryPromise = Promise.all([
-      db.workspace.count({ where }),
-      db.workspace.findMany({
-        where,
-        orderBy,
-        skip,
-        take: limit,
-        include: {
-          images: {
-            orderBy: { order: "asc" },
-          },
-          amenities: {
-            include: {
-              amenity: true,
+    const [unfilteredTotal, total, items] = await withDbTimeout(
+      Promise.all([
+        db.workspace.count(),
+        db.workspace.count({ where }),
+        db.workspace.findMany({
+          where,
+          orderBy,
+          skip,
+          take: limit,
+          include: {
+            images: {
+              orderBy: { order: "asc" },
+            },
+            amenities: {
+              include: {
+                amenity: true,
+              },
             },
           },
-        },
-      }),
-    ]);
-
-    const timeoutPromise = new Promise<never>((_, reject) =>
-      setTimeout(() => reject(new Error("Database timeout")), 1500)
+        }),
+      ]),
+      4000
     );
 
-    const [total, items] = await Promise.race([dbQueryPromise, timeoutPromise]);
+    if (unfilteredTotal === 0) {
+      throw new Error("Database workspace table is empty/unseeded");
+    }
 
-    const formattedItems = items.map((item) => ({
-      ...item,
-      priceMonthly: item.priceMonthly ? Number(item.priceMonthly) : null,
-      amenitiesList: item.amenities.map((a) => a.amenity.name),
-      primaryImage:
-        item.images.find((img) => img.isPrimary)?.url ||
-        item.images[0]?.url ||
-        "https://images.unsplash.com/photo-1497215728101-856f4ea42174",
-    }));
+    const formattedItems = items.map((item) => {
+      const staticMatch = WORKSPACES.find(
+        (b) => b.id === item.id || b.shortId?.toLowerCase() === item.slug || b.slug === item.slug
+      );
+      return {
+        ...item,
+        shortId: staticMatch?.shortId,
+        url: staticMatch?.url,
+        priceMonthly: item.priceMonthly ? Number(item.priceMonthly) : null,
+        amenitiesList: item.amenities.map((a) => a.amenity.name),
+        primaryImage:
+          item.images.find((img) => img.isPrimary)?.url ||
+          item.images[0]?.url ||
+          "https://images.unsplash.com/photo-1497215728101-856f4ea42174",
+      };
+    });
 
     return {
       items: formattedItems,
@@ -161,8 +174,8 @@ export async function getWorkspaces(filters: WorkspaceFilterInput) {
       },
     };
   } catch (error) {
-    // Graceful fallback to static WORKSPACES data when DB is offline
-    let filtered = WORKSPACES.map(formatFallbackWorkspace);
+    // Graceful fallback to effective workspace store + static WORKSPACES data when DB is offline
+    let filtered = getEffectiveWorkspaces(false).map(formatStoredWorkspace);
 
     if (city && city.toLowerCase() !== "all") {
       filtered = filtered.filter(
@@ -181,6 +194,10 @@ export async function getWorkspaces(filters: WorkspaceFilterInput) {
       filtered = filtered.filter((w) => (w.priceMonthly || 0) <= maxPrice);
     }
 
+    if (capacity !== undefined) {
+      filtered = filtered.filter((w) => (w.capacity || 0) >= capacity);
+    }
+
     if (search && search.trim() !== "") {
       const q = search.trim().toLowerCase();
       filtered = filtered.filter(
@@ -188,7 +205,7 @@ export async function getWorkspaces(filters: WorkspaceFilterInput) {
           w.title.toLowerCase().includes(q) ||
           w.location.toLowerCase().includes(q) ||
           w.city.toLowerCase().includes(q) ||
-          w.description.toLowerCase().includes(q)
+          (w.description || "").toLowerCase().includes(q)
       );
     }
 
@@ -218,33 +235,36 @@ export async function getWorkspaces(filters: WorkspaceFilterInput) {
 
 export async function getWorkspaceByIdOrSlug(idOrSlug: string) {
   try {
-    const workspace = await db.workspace.findFirst({
-      where: {
-        OR: [{ id: idOrSlug }, { slug: idOrSlug }],
-      },
-      include: {
-        images: {
-          orderBy: { order: "asc" },
+    const workspace = await withDbTimeout(
+      db.workspace.findFirst({
+        where: {
+          OR: [{ id: idOrSlug }, { slug: idOrSlug }],
         },
-        amenities: {
-          include: {
-            amenity: true,
+        include: {
+          images: {
+            orderBy: { order: "asc" },
+          },
+          amenities: {
+            include: {
+              amenity: true,
+            },
+          },
+          partner: {
+            select: {
+              id: true,
+              name: true,
+              email: true,
+              image: true,
+            },
+          },
+          reviews: {
+            orderBy: { createdAt: "desc" },
+            take: 10,
           },
         },
-        partner: {
-          select: {
-            id: true,
-            name: true,
-            email: true,
-            image: true,
-          },
-        },
-        reviews: {
-          orderBy: { createdAt: "desc" },
-          take: 10,
-        },
-      },
-    });
+      }),
+      1500
+    );
 
     if (workspace) {
       return {
@@ -263,18 +283,9 @@ export async function getWorkspaceByIdOrSlug(idOrSlug: string) {
     // Database offline, fall back directly
   }
 
-  const target = (idOrSlug || "").toLowerCase().trim();
-  const found = WORKSPACES.find(
-    (w: any) =>
-      w.shortId?.toLowerCase() === target ||
-      w.slug?.toLowerCase() === target ||
-      w.id?.toLowerCase() === target ||
-      w.legacySlug?.toLowerCase() === target ||
-      w.url?.toLowerCase() === target ||
-      w.url?.toLowerCase().endsWith(`/${target}`)
-  );
+  const found = findEffectiveWorkspace(idOrSlug);
   if (found) {
-    return formatFallbackWorkspace(found);
+    return formatStoredWorkspace(found);
   }
 
   return null;
@@ -282,13 +293,16 @@ export async function getWorkspaceByIdOrSlug(idOrSlug: string) {
 
 export async function getDistinctCities() {
   try {
-    const cities = await db.workspace.groupBy({
-      by: ["city"],
-      where: { status: { in: [ListingStatus.APPROVED, ListingStatus.PUBLISHED] } },
-      _count: {
-        id: true,
-      },
-    });
+    const cities = await withDbTimeout(
+      db.workspace.groupBy({
+        by: ["city"],
+        where: { status: { in: [ListingStatus.APPROVED, ListingStatus.PUBLISHED] } },
+        _count: {
+          id: true,
+        },
+      }),
+      1500
+    );
 
     return cities.map((c) => ({
       city: c.city,
@@ -296,7 +310,7 @@ export async function getDistinctCities() {
     }));
   } catch (error) {
     const counts: Record<string, number> = {};
-    WORKSPACES.forEach((w) => {
+    getEffectiveWorkspaces(false).forEach((w) => {
       counts[w.city] = (counts[w.city] || 0) + 1;
     });
     return Object.entries(counts).map(([city, count]) => ({ city, count }));

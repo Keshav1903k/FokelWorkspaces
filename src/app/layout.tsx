@@ -2,8 +2,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvider";
 import { Providers } from "@/components/providers/Providers";
-import { Navbar } from "@/components/navigation/Navbar";
-import { Footer } from "@/components/navigation/Footer";
+import { AppShell } from "@/components/navigation/AppShell";
 import { WelcomeModal } from "@/components/modals/WelcomeModal";
 import { LogoutConfirmModal } from "@/components/modals/LogoutConfirmModal";
 import "./globals.css";
@@ -54,11 +53,7 @@ export default function RootLayout({
         <LogoutConfirmModal />
         <Providers>
           <SmoothScrollProvider>
-            <Navbar />
-            <main className="flex-1 flex flex-col pt-[88px]">
-              {children}
-            </main>
-            <Footer />
+            <AppShell>{children}</AppShell>
           </SmoothScrollProvider>
         </Providers>
       </body>

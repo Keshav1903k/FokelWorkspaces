@@ -2836,8 +2836,8 @@ export const NAV_LINKS: NavLinkItem[] = [
   { name: "Explore", href: "/workspaces" },
   { name: "Solutions", href: "/solutions" },
   { name: "Pricing", href: "/pricing" },
-  { name: "List Your Space", href: "/workspaces/list-space" },
-  { name: "About Us", href: "/about-us" }
+  { name: "About Us", href: "/about-us" },
+  { name: "Blogs", href: "/blogs" }
 ];
 
 export const TESTIMONIALS: TestimonialItem[] = [

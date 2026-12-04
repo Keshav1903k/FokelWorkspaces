@@ -29,8 +29,8 @@ export function FaqAndNewsletter() {
       answer: "Yes. Our comparison feature lets you compare price per seat, lock-in terms, metro distance, and included amenities across operators."
     },
     {
-      question: "How do I list my workspace on Officera?",
-      answer: "Click 'List your space' in the top navigation, submit your property details, and our onboarding team will reach out within 24 hours."
+      question: "How can property owners partner with Officera?",
+      answer: "Reach out to our team via the Contact page with your property details, and our curation team will verify and onboard your workspace."
     }
   ];
 

@@ -273,10 +273,10 @@ export default function ProfilePage() {
 
             <div className="flex gap-3">
               <Link
-                href="/workspaces/list-space"
+                href="/workspaces"
                 className="px-5 py-2.5 rounded-sm bg-white border border-[#E3DDD3] hover:border-primary text-[#18191C] font-semibold transition-colors text-xs flex items-center gap-1.5 shadow-sm"
               >
-                <PlusCircle className="w-4 h-4 text-primary" /> List workspace
+                <Building2 className="w-4 h-4 text-primary" /> Explore Spaces
               </Link>
               <button
                 onClick={handleLogout}
@@ -464,10 +464,10 @@ export default function ProfilePage() {
                     Have empty office cabins, commercial halls, or building spaces to monetize? Get them audited by our IT success team.
                   </p>
                   <Link 
-                    href="/workspaces/list-space"
+                    href="/contact"
                     className="inline-flex items-center gap-1.5 px-4 py-2 bg-primary hover:bg-primary-hover text-white text-[10px] font-semibold rounded-lg transition-colors shadow-sm"
                   >
-                    List Your Property <Plus className="w-3.5 h-3.5" />
+                    Contact Onboarding Team <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
                 </div>
               )}
