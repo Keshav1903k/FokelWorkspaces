@@ -1,188 +1,248 @@
+export interface BlogSubSection {
+  id: string;
+  heading: string;
+  paragraphs: string[];
+}
+
+export interface BlogSection {
+  id: string;
+  heading: string;
+  paragraphs: string[];
+  bullets?: string[];
+  subheadings?: BlogSubSection[];
+}
+
 export interface BlogPost {
   slug: string;
   title: string;
   excerpt: string;
-  category: "Workspace Strategy" | "Virtual Offices & GST" | "Commercial Real Estate" | "Market Guides";
-  author: {
-    name: string;
-    role: string;
-  };
+  badge: string;
+  author: string;
   publishedAt: string;
   readTime: string;
   coverImage: string;
-  featured?: boolean;
-  sections: {
-    heading: string;
-    paragraphs: string[];
-  }[];
-  relatedCity?: string;
+  relatedCity: string;
+  intro: string[];
+  sections: BlogSection[];
 }
 
 export const BLOG_POSTS: BlogPost[] = [
   {
-    slug: "virtual-office-gst-registration-india-complete-guide",
-    title: "How to Use a Virtual Office for GST & Company Registration in India",
+    slug: "virtual-office-gst-registration-india-guide",
+    title: "How to Choose a Virtual Office for GST and Company Registration in India",
     excerpt:
-      "Everything founders need to know about Rent Agreements, NOCs, utility bills, and avoiding GST officer queries when registering a business remotely.",
-    category: "Virtual Offices & GST",
-    author: {
-      name: "Officera Compliance Desk",
-      role: "Business Registration Team",
-    },
-    publishedAt: "November 24, 2026",
-    readTime: "6 min read",
-    coverImage:
-      "https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&q=80&w=1200",
-    featured: true,
+      "Leasing a physical cabin just for tax compliance locks up deposits unnecessarily. Learn which documents GST officers verify, how PPOB and APOB filings differ, and what to inspect before paying.",
+    badge: "GST & VIRTUAL OFFICE",
+    author: "Officera",
+    publishedAt: "November 28, 2026",
+    readTime: "5 MIN READ",
+    coverImage: "/images/properties/aerocity-virtual-office-thegstco/image-1.jpg",
     relatedCity: "Delhi NCR",
+    intro: [
+      "For e-commerce sellers, SaaS startups, and consulting firms expanding into a second state, renting a full-time office solely to meet GST or Ministry of Corporate Affairs (MCA) address rules rarely makes financial sense. A compliant virtual office gives your business a commercial street address along with the legal paperwork needed for registration—without paying for unused desks.",
+      "Still, not every coworking address passes GST department verification cleanly. Field inspectors regularly reject applications when agreements are improperly stamped or landlord ownership chains are incomplete. Understanding what tax authorities look for saves weeks of back-and-forth.",
+    ],
     sections: [
       {
-        heading: "Why Startups Prefer Virtual Offices for GST Registration",
+        id: "why-virtual-offices-work",
+        heading: "Why Businesses Use Virtual Offices for Compliance",
         paragraphs: [
-          "Leasing a traditional commercial office just to obtain a Principal Place of Business (PPOB) or Additional Place of Business (APOB) for GST can lock up lakhs in security deposits and monthly rent. A compliant virtual office gives you a verified commercial address in prime business districts like Connaught Place, Cyber City, or BKC at a fraction of the cost.",
-          "Under Indian GST rules, businesses selling across state lines or through e-commerce marketplaces often need state-specific GSTINs. Virtual offices let you expand legally into Delhi, Haryana, Uttar Pradesh, Maharashtra, Karnataka, or Telangana within 48 hours."
+          "Under Indian GST rules, sellers dispatching goods through third-party marketplaces or fulfillment centers must hold an active GSTIN in every state where inventory is stored. Similarly, private limited companies need a verified Registered Office under MCA guidelines.",
+          "With a commercial virtual office plan—typically costing between ₹800 and ₹2,500 per month depending on the micro-market—you receive a recognized business address in hubs such as Connaught Place, Nehru Place, Aerocity, Golf Course Road, or Noida Sector 62 while keeping your team remote.",
         ],
       },
       {
-        heading: "Mandatory Documents You Receive with Officera",
+        id: "mandatory-documents",
+        heading: "Documents Required for GST and MCA Filings",
         paragraphs: [
-          "To pass scrutiny from ROC and GST authorities without physical verification rejections, your documentation bundle must be spotless. Verified centers provide an executed Rent Agreement on stamp paper, a signed No Objection Certificate (NOC) from the property owner/operator, and a recent Electricity or Property Tax Bill.",
-          "Additionally, all Officera-partnered virtual office hubs provide clear external signage and mail-handling logs so any physical field inspection by a GST officer goes through smoothly."
+          "Before signing up with any workspace operator, confirm that all three mandatory documents are issued in your exact registered business name and included in your annual fee without extra legal surcharges.",
+        ],
+        subheadings: [
+          {
+            id: "rent-agreement",
+            heading: "Rent or Leave-and-License Agreement",
+            paragraphs: [
+              "Executed on valid state stamp paper between the workspace operator and your company. Your legal entity name or trade name on the agreement must match your PAN card character-for-character.",
+            ],
+          },
+          {
+            id: "owner-noc",
+            heading: "No Objection Certificate (NOC)",
+            paragraphs: [
+              "A signed declaration from the property owner or authorized operator explicitly permitting your company to use the premises as a Principal Place of Business (PPOB) or Additional Place of Business (APOB) for GST and company incorporation.",
+            ],
+          },
+          {
+            id: "utility-bill-signage",
+            heading: "Recent Utility Bill and Premises Signage",
+            paragraphs: [
+              "An electricity bill, water bill, or municipal property tax receipt no older than two months, proving ownership or lawful commercial possession—along with visible company signage at the building reception during physical officer visits.",
+            ],
+          },
         ],
       },
       {
-        heading: "Checklist Before Submitting Your GST Application",
+        id: "common-rejection-reasons",
+        heading: "Why GST Officers Raise Field Verification Queries",
         paragraphs: [
-          "Make sure the business trade name on your PAN matches your Rent Agreement exactly, verify that the landlord's signature on the NOC aligns with the utility bill owner (or chain agreement), and opt for dedicated signage support if required in your jurisdiction."
+          "Most GST rejections happen for preventable clerical reasons rather than the virtual office model itself. When a tax inspector visits the building or reviews uploaded PDFs, three issues cause delays most often:",
+        ],
+        bullets: [
+          "Mismatch between the landlord name on the electricity bill and the signatory on the NOC without a linking sub-lease agreement.",
+          "Residential premises being offered as commercial addresses by unverified brokers.",
+          "Missing company name board or unstaffed reception desk when a GST officer conducts a physical spot check.",
+        ],
+      },
+      {
+        id: "pre-booking-checklist",
+        heading: "Checklist Before Finalizing a Virtual Office",
+        paragraphs: [
+          "Before paying an annual subscription, verify turnaround time for paperwork (ideally 24 to 72 hours), confirm whether mail and courier alerts are handled by an on-site receptionist, and check if physical verification assistance is included if an officer visits.",
         ],
       },
     ],
   },
   {
-    slug: "coworking-vs-managed-office-which-fits-your-team",
-    title: "Coworking vs. Managed Office Suites: Choosing the Right Model for 15–100+ Teams",
+    slug: "coworking-vs-managed-office-india-comparison",
+    title: "Coworking vs. Managed Office in India: Pricing, Lock-In, and What Fits Your Team",
     excerpt:
-      "Compare capital expenditure, brand privacy, IT security, and lock-in flexibility to pick the right workspace model as your headcount scales.",
-    category: "Workspace Strategy",
-    author: {
-      name: "Ananya Verma",
-      role: "Head of Enterprise Advisory",
-    },
-    publishedAt: "November 18, 2026",
-    readTime: "5 min read",
-    coverImage:
-      "https://images.unsplash.com/photo-1497215728101-856f4ea42174?auto=format&fit=crop&q=80&w=1200",
+      "Compare per-seat costs, IT network security, meeting room access, and lease lock-in terms to decide whether shared coworking desks or a dedicated managed floor fits your company.",
+    badge: "WORKSPACE GUIDE",
+    author: "Officera",
+    publishedAt: "November 19, 2026",
+    readTime: "6 MIN READ",
+    coverImage: "/images/properties/cowrks-dlf-cyber-city/image-1.jpg",
     relatedCity: "Gurugram",
+    intro: [
+      "As teams scale beyond 10 or 15 people, founders face a familiar operational question: keep expanding inside a shared coworking center, move into a custom managed office suite, or sign a conventional bare-shell commercial lease.",
+      "Across Delhi NCR, Bengaluru, Mumbai, Hyderabad, and Pune, workspace operators structure pricing and agreements very differently across these tiers. Knowing how deposits, lock-ins, and hidden operating costs work helps you avoid overpaying per square foot.",
+    ],
     sections: [
       {
-        heading: "When Standard Coworking Desks Make the Most Sense",
+        id: "when-coworking-fits",
+        heading: "When Standard Coworking Desks Make Financial Sense",
         paragraphs: [
-          "For teams of 1 to 15 people, shared coworking centers offer unbeatable speed. You walk in with laptops, connect to redundant enterprise Wi-Fi, enjoy unlimited coffee and shared boardrooms, and scale up or down month-by-month with minimal commitment.",
-          "You also benefit from networking events, community perks, and prime metro-connected buildings without signing a 3-to-5-year lock-in lease."
+          "For startups, satellite sales offices, and hybrid teams of 1 to 15 people, shared coworking centers remain the fastest option. Hot desks typically range from ₹4,500 to ₹12,000 per seat per month, while dedicated desks run ₹6,000 to ₹18,000 depending on the city and operator.",
+          "You avoid fit-out capital expenditure completely, gain shared reception and cafeteria facilities from day one, and can usually scale seats up or down with a 30-to-60-day notice period.",
         ],
       },
       {
-        heading: "When to Upgrade to a Managed Office Suite",
+        id: "when-teams-outgrow-shared-floors",
+        heading: "Signs Your Team Is Ready for a Managed Office",
         paragraphs: [
-          "Once your company crosses 20–30 employees, shared floors start showing limits: meeting room availability drops, brand identity is diluted, and IT/InfoSec teams demand dedicated VLANs, biometric entry, and private server racks.",
-          "A Managed Office bridges the gap between coworking and a bare-shell commercial lease. Operators customize your layout, reception branding, executive cabins, and IT security — with zero upfront capex and a single consolidated monthly invoice."
+          "Shared coworking floors start creating friction once headcount crosses 20 to 30 desks or when client confidentiality and enterprise IT rules tighten.",
+        ],
+        subheadings: [
+          {
+            id: "meeting-room-bottlenecks",
+            heading: "Meeting Room Bottlenecks",
+            paragraphs: [
+              "Relying on shared conference room credits across a 200-person coworking floor often leaves managers scrambling before client calls or exceeding monthly credit allowances.",
+            ],
+          },
+          {
+            id: "it-security-compliance",
+            heading: "IT Security and Dedicated Networks",
+            paragraphs: [
+              "Fintech, SaaS, and GCC engineering teams frequently require isolated VLANs, dedicated static IPs, server rack closets, and private biometric access control rather than shared building Wi-Fi.",
+            ],
+          },
+          {
+            id: "brand-and-layout",
+            heading: "Custom Layout and Brand Identity",
+            paragraphs: [
+              "A managed office operator leases a private wing or full floor, fits it out with your reception branding, manager cabins, and huddle pods, and hands over a turnkey workspace under one monthly invoice.",
+            ],
+          },
+        ],
+      },
+      {
+        id: "managed-vs-bare-shell",
+        heading: "Managed Offices vs. Traditional Bare-Shell Leases",
+        paragraphs: [
+          "A bare-shell office quoted at ₹75 per sq.ft. rarely tells the full cost story. Factor in 30% common-area loading, ₹1,800 to ₹2,800 per sq.ft. in interior fit-out capex, CAM charges, DG diesel backup, and a 6-to-9-month security deposit.",
+          "By contrast, managed workspaces usually lock in a 12-to-36-month service agreement with a 2-to-3-month security deposit, bundling furniture, utilities, housekeeping, and internet redundancy into a predictable monthly seat cost.",
+        ],
+      },
+      {
+        id: "agreement-clauses-to-check",
+        heading: "Key Terms to Verify Before Signing",
+        paragraphs: [
+          "Before finalizing any coworking or managed office proposal, always check four line items in the commercial term sheet:",
+        ],
+        bullets: [
+          "Exact complimentary meeting room hours per seat and hourly overage rates.",
+          "After-hours HVAC and weekend access charges—critical for teams working US or European shifts.",
+          "Annual rent escalation percentage (typically 5% to 8% after month 12) and lock-in period exit penalties.",
+          "Whether dual-ISP fiber redundancy and DG power backup are included in the quoted seat rate.",
         ],
       },
     ],
   },
   {
-    slug: "top-commercial-hubs-delhi-ncr-2026-guide",
-    title: "Top 5 Commercial Business Districts in Delhi NCR for Growing Companies",
+    slug: "delhi-ncr-commercial-office-corridors-guide",
+    title: "Choosing an Office in Delhi NCR: Connaught Place, DLF Cyber City, and Noida Sector 62",
     excerpt:
-      "From Connaught Place heritage addresses to DLF Cyber City and Noida Sector 62 IT corridors — compare rents, metro connectivity, and talent access.",
-    category: "Market Guides",
-    author: {
-      name: "Rohan Malhotra",
-      role: "NCR Market Lead",
-    },
-    publishedAt: "November 10, 2026",
-    readTime: "7 min read",
-    coverImage:
-      "https://images.unsplash.com/photo-1497366811353-6870744d04b2?auto=format&fit=crop&q=80&w=1200",
+      "A practical side-by-side look at Delhi NCR's three busiest commercial corridors—comparing metro access, typical seat budgets, and which business profiles fit each hub best.",
+    badge: "COMMERCIAL GUIDE",
+    author: "Officera",
+    publishedAt: "November 08, 2026",
+    readTime: "6 MIN READ",
+    coverImage: "/images/properties/connect-hq-abl-workspaces-cp/image-1.jpg",
     relatedCity: "Delhi NCR",
-    sections: [
-      {
-        heading: "1. Connaught Place & Nehru Place (Central & South Delhi)",
-        paragraphs: [
-          "Connaught Place remains India's most prestigious address for consulting, legal, fintech, and corporate HQ offices. Meanwhile, Nehru Place offers unmatched value for B2B tech, IT services, and compliance-focused virtual office setups right on the Violet and Magenta metro lines."
-        ],
-      },
-      {
-        heading: "2. DLF Cyber City & Golf Course Road (Gurugram)",
-        paragraphs: [
-          "Gurugram's Cyber City and Golf Course Road house Fortune 500 GCCs, SaaS unicorns, and venture capital firms. Grade-A LEED-certified towers, Rapid Metro access, and curated dining hubs make them top choices for enterprise teams."
-        ],
-      },
-      {
-        heading: "3. Sector 62 & Expressways (Noida)",
-        paragraphs: [
-          "Noida Sector 62 delivers 25–35% lower per-seat pricing than Gurugram while maintaining large campus floorplates, Blue Line metro connectivity, and deep engineering talent from nearby universities."
-        ],
-      },
+    intro: [
+      "Picking an office address in Delhi NCR is rarely just about monthly rent per desk. A 45-minute difference in Metro commute across Noida, Gurugram, and Central Delhi directly impacts hiring, client visits, and team retention.",
+      "Across NCR, three micro-markets consistently anchor flexible office demand—each serving a different budget range and company profile.",
     ],
-  },
-  {
-    slug: "hidden-costs-traditional-commercial-office-leases",
-    title: "6 Hidden Costs in Traditional Office Leases (And How Flexible Spaces Eliminate Them)",
-    excerpt:
-      "Before signing a conventional 3-year bare-shell lease, factor in fit-out depreciation, CAM charges, DG backup fuel, and lock-in liabilities.",
-    category: "Commercial Real Estate",
-    author: {
-      name: "Vikramaditya Singh",
-      role: "Commercial Leasing Strategist",
-    },
-    publishedAt: "November 02, 2026",
-    readTime: "5 min read",
-    coverImage:
-      "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&q=80&w=1200",
-    relatedCity: "Mumbai",
     sections: [
       {
-        heading: "Fit-Out Capex & Super-Built-Up Area Loading",
+        id: "central-and-south-delhi",
+        heading: "Central and South Delhi: Connaught Place & Nehru Place",
         paragraphs: [
-          "A bare-shell office quoted at ₹80/sq.ft. rarely tells the full story. With 30–35% common area loading plus ₹1,800–₹3,000/sq.ft. in interior fit-outs, HVAC, furniture, and acoustic partitions, your effective Year-1 cash outflow jumps dramatically.",
-          "Flexible workspaces and managed offices bundle capex, CAM charges, housekeeping, security, and internet redundancy into one predictable per-seat price."
+          "Connaught Place remains the region's premier address for legal practices, wealth advisory, consulting firms, and corporate headquarters. Direct interchange connectivity via Rajiv Chowk Metro (Yellow and Blue lines) makes it effortless for clients arriving from across NCR.",
+          "For B2B services, IT resellers, and startups prioritizing value alongside South Delhi proximity, Nehru Place and Saket offer Grade-A business centers at 25% to 40% lower seat rates than Connaught Place.",
         ],
       },
       {
-        heading: "Zero Balance-Sheet Lock-In",
+        id: "gurugram-corridors",
+        heading: "Gurugram: DLF Cyber City and Golf Course Road",
         paragraphs: [
-          "With agile commercial terms and verified operator transparency on Officera, your capital stays invested in product, hiring, and revenue growth rather than sunk real-estate interiors."
+          "Gurugram continues to attract multinational GCCs, SaaS companies, and enterprise sales hubs thanks to modern glass-facade IT parks, Rapid Metro stations, and large contiguous floorplates.",
         ],
-      },
-    ],
-  },
-  {
-    slug: "bangalore-vs-hyderabad-pune-tech-hub-comparison",
-    title: "Bangalore vs. Hyderabad vs. Pune: Where Should You Open Your Next Tech Hub?",
-    excerpt:
-      "A practical comparison of seat rentals across Koramangala, HITEC City, and Koregaon Park, plus talent retention and infrastructure insights.",
-    category: "Market Guides",
-    author: {
-      name: "Meenakshi Iyer",
-      role: "South & West Region Analyst",
-    },
-    publishedAt: "October 26, 2026",
-    readTime: "6 min read",
-    coverImage:
-      "https://images.unsplash.com/photo-1527192491265-7e15c55b1ed2?auto=format&fit=crop&q=80&w=1200",
-    relatedCity: "Bangalore",
-    sections: [
-      {
-        heading: "Koramangala & Bellandur (Bangalore)",
-        paragraphs: [
-          "Bangalore remains the epicenter for deep-tech, AI, and product startups. Koramangala offers vibrant startup density for smaller agile teams, while Bellandur along the Outer Ring Road serves mid-to-large engineering organizations."
+        subheadings: [
+          {
+            id: "cyber-city-ecosystem",
+            heading: "DLF Cyber City & Udyog Vihar",
+            paragraphs: [
+              "Cyber City commands premium coworking and managed suite pricing (often ₹14,000 to ₹25,000+ per seat) due to walk-to-metro access and CyberHub dining amenities, while neighboring Udyog Vihar gives operations and engineering teams noticeably larger spaces at moderate budgets.",
+            ],
+          },
+          {
+            id: "golf-course-road",
+            heading: "Golf Course Road & Extension Road",
+            paragraphs: [
+              "Well suited for leadership suites, venture funds, and design or advisory teams looking for executive towers, private parking, and high-end hospitality infrastructure.",
+            ],
+          },
         ],
       },
       {
-        heading: "HITEC City (Hyderabad) & Koregaon Park (Pune)",
+        id: "noida-sector-62",
+        heading: "Noida Sector 62: Value and Talent Scale",
         paragraphs: [
-          "Hyderabad's HITEC City stands out for modern Grade-A IT parks with scalable floorplates, while Pune's Koregaon Park blends boutique luxury workspaces with top engineering talent and balanced operational budgets."
+          "Positioned along the Blue Line Metro and Delhi-Meerut Expressway, Noida Sector 62 has evolved into a major IT and product engineering hub. Modern buildings like I-Thum and Corenthum deliver dedicated coworking seats starting around ₹5,500 to ₹9,500 per month—nearly 30% to 40% below comparable Gurugram towers.",
+        ],
+      },
+      {
+        id: "shortlisting-three-properties",
+        heading: "How to Shortlist Three Spaces Before Touring",
+        paragraphs: [
+          "Instead of touring ten random buildings, narrow your search using four practical filters before booking site visits:",
+        ],
+        bullets: [
+          "Map where at least 70% of your team commutes from and keep walking distance to the nearest Metro station under 500 meters.",
+          "Compare all-inclusive per-seat quotes rather than base rent alone (confirm parking, coffee, and printing inclusions).",
+          "Inspect acoustic privacy inside glass-partition cabins and test backup Wi-Fi speeds during peak afternoon hours.",
         ],
       },
     ],

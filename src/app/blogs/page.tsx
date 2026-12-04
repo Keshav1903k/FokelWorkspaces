@@ -1,239 +1,83 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
-import { Search, Clock, ArrowRight, BookOpen, Calendar, User } from "lucide-react";
-import { BLOG_POSTS, BlogPost } from "@/constants/blogs";
-
-const CATEGORIES: ("All" | BlogPost["category"])[] = [
-  "All",
-  "Virtual Offices & GST",
-  "Workspace Strategy",
-  "Market Guides",
-  "Commercial Real Estate",
-];
+import { Calendar, ArrowRight } from "lucide-react";
+import { BLOG_POSTS } from "@/constants/blogs";
 
 export default function BlogsPage() {
-  const [selectedCategory, setSelectedCategory] = useState<"All" | BlogPost["category"]>("All");
-  const [searchQuery, setSearchQuery] = useState("");
-
-  const filteredPosts = BLOG_POSTS.filter((post) => {
-    const matchesCat = selectedCategory === "All" || post.category === selectedCategory;
-    const q = searchQuery.trim().toLowerCase();
-    const matchesSearch =
-      !q ||
-      post.title.toLowerCase().includes(q) ||
-      post.excerpt.toLowerCase().includes(q) ||
-      post.category.toLowerCase().includes(q);
-    return matchesCat && matchesSearch;
-  });
-
-  const featuredPost =
-    selectedCategory === "All" && !searchQuery
-      ? BLOG_POSTS.find((p) => p.featured) || BLOG_POSTS[0]
-      : null;
-
-  const gridPosts = featuredPost
-    ? filteredPosts.filter((p) => p.slug !== featuredPost.slug)
-    : filteredPosts;
-
   return (
     <div className="flex flex-col min-h-screen bg-[#FAF8F5]">
-      {/* 1. Hero Header */}
-      <section className="relative pt-20 pb-16 md:pt-24 md:pb-20 bg-[#121316] text-white border-b border-[#282A2E] overflow-hidden">
-        <div className="container mx-auto px-6 max-w-7xl relative z-10">
-          <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 mb-4">
-              <span className="w-6 h-px bg-primary" />
-              <span className="text-xs font-semibold text-primary uppercase tracking-wider flex items-center gap-1.5">
-                <BookOpen className="w-3.5 h-3.5" /> Officera Journal & Insights
-              </span>
-            </div>
-            <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-white leading-[1.12] mb-4">
-              Workspace Guides, GST Compliance &{" "}
-              <span className="text-primary">Market Insights</span>
-            </h1>
-            <p className="text-sm sm:text-base text-white/75 leading-relaxed max-w-2xl">
-              Practical playbooks from India&apos;s commercial real estate and business registration advisors to help founders and enterprise teams lease smarter.
-            </p>
-          </div>
+      {/* 1. Clean Photo-Backed Hero Banner */}
+      <section className="relative py-20 md:py-24 bg-[#18191C] text-white overflow-hidden">
+        <img
+          src="/images/properties/i-thum-tower-sector-62/image-1.jpg"
+          alt="Commercial Workspace Insights"
+          className="absolute inset-0 w-full h-full object-cover opacity-25"
+        />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#121316]/80 via-[#121316]/75 to-[#121316]/90" />
+
+        <div className="container mx-auto px-6 max-w-7xl relative z-10 text-center">
+          <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-white mb-3">
+            Workspace &amp; Real Estate Insights
+          </h1>
+          <p className="text-sm sm:text-base text-white/80 max-w-xl mx-auto leading-relaxed">
+            Practical guides, GST registration tips, and commercial office market trends across India.
+          </p>
         </div>
       </section>
 
-      {/* 2. Search & Category Filters */}
-      <section className="border-b border-[#E3DDD3] bg-white sticky top-[65px] z-30">
-        <div className="container mx-auto px-6 max-w-7xl py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0">
-            {CATEGORIES.map((cat) => (
-              <button
-                key={cat}
-                onClick={() => setSelectedCategory(cat)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
-                  selectedCategory === cat
-                    ? "bg-[#18191C] text-white shadow-xs"
-                    : "bg-[#F5F2EB] text-[#5C5D61] hover:bg-[#EAE4D9] hover:text-[#18191C]"
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
-
-          <div className="relative w-full md:w-72">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search articles, GST, cities..."
-              className="w-full bg-[#FAF8F5] border border-[#E3DDD3] rounded-lg pl-9 pr-3 py-2 text-xs text-[#18191C] placeholder:text-slate-400 focus:outline-none focus:border-primary transition-colors"
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* 3. Main Editorial Content */}
-      <section className="py-12 md:py-16">
-        <div className="container mx-auto px-6 max-w-7xl space-y-12">
-          {/* Featured Article */}
-          {featuredPost && (
-            <motion.div
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4 }}
-            >
+      {/* 2. Clean 3-Card Blogs Grid */}
+      <section className="py-14 md:py-20">
+        <div className="container mx-auto px-6 max-w-7xl">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+            {BLOG_POSTS.map((post) => (
               <Link
-                href={`/blogs/${featuredPost.slug}`}
-                className="group grid grid-cols-1 lg:grid-cols-12 bg-white border border-[#E3DDD3] rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all"
+                key={post.slug}
+                href={`/blogs/${post.slug}`}
+                className="group bg-white border border-[#E3DDD3]/90 rounded-2xl p-4 shadow-[0_4px_20px_rgba(0,0,0,0.03)] hover:shadow-lg hover:border-primary/40 transition-all flex flex-col justify-between"
               >
-                <div className="lg:col-span-6 relative h-64 lg:h-auto min-h-[280px] overflow-hidden bg-slate-100">
-                  <img
-                    src={featuredPost.coverImage}
-                    alt={featuredPost.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <span className="absolute top-4 left-4 bg-primary text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-sm shadow">
-                    Featured Guide
-                  </span>
-                </div>
-                <div className="lg:col-span-6 p-7 sm:p-10 flex flex-col justify-between">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-3 text-xs text-[#5C5D61] mb-3">
-                      <span className="font-semibold text-primary">
-                        {featuredPost.category}
-                      </span>
-                      <span>•</span>
-                      <span className="flex items-center gap-1">
-                        <Clock className="w-3.5 h-3.5" /> {featuredPost.readTime}
-                      </span>
-                      <span>•</span>
-                      <span className="flex items-center gap-1">
-                        <Calendar className="w-3.5 h-3.5" /> {featuredPost.publishedAt}
-                      </span>
-                    </div>
-
-                    <h2 className="text-2xl sm:text-3xl font-bold text-[#18191C] group-hover:text-primary transition-colors leading-snug mb-4">
-                      {featuredPost.title}
-                    </h2>
-
-                    <p className="text-sm text-[#5C5D61] leading-relaxed mb-6">
-                      {featuredPost.excerpt}
-                    </p>
-                  </div>
-
-                  <div className="flex items-center justify-between pt-5 border-t border-[#E3DDD3]/70">
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-8 h-8 rounded-full bg-[#F5F2EB] border border-[#E3DDD3] flex items-center justify-center text-primary">
-                        <User className="w-4 h-4" />
-                      </div>
-                      <div>
-                        <p className="text-xs font-bold text-[#18191C]">
-                          {featuredPost.author.name}
-                        </p>
-                        <p className="text-[11px] text-[#5C5D61]">
-                          {featuredPost.author.role}
-                        </p>
-                      </div>
-                    </div>
-
-                    <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary group-hover:translate-x-1 transition-transform">
-                      Read Article <ArrowRight className="w-3.5 h-3.5" />
+                <div>
+                  {/* Real Property Image with Pill Badge */}
+                  <div className="relative aspect-[16/10] rounded-xl overflow-hidden bg-slate-100">
+                    <img
+                      src={post.coverImage}
+                      alt={post.title}
+                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                    <span className="absolute top-3 left-3 bg-white/95 backdrop-blur-xs text-[#18191C] text-[10px] font-bold tracking-wider uppercase px-3 py-1 rounded-full shadow-xs">
+                      {post.badge}
                     </span>
                   </div>
+
+                  {/* Card Body */}
+                  <div className="px-2 pt-5 pb-2">
+                    <h2 className="text-lg font-bold text-[#18191C] group-hover:text-primary transition-colors leading-snug line-clamp-2 mb-3">
+                      {post.title}
+                    </h2>
+
+                    <div className="flex items-center gap-2 text-xs text-[#5C5D61] mb-3">
+                      <Calendar className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                      <span className="font-medium text-[#18191C]">{post.publishedAt}</span>
+                      <span>•</span>
+                      <span>{post.author}</span>
+                    </div>
+
+                    <p className="text-sm text-[#5C5D61] leading-relaxed line-clamp-3">
+                      {post.excerpt}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Card Footer */}
+                <div className="px-2 pt-4 mt-4 border-t border-slate-100 flex items-center justify-between text-[11px] font-bold tracking-wider uppercase">
+                  <span className="text-slate-400">{post.readTime}</span>
+                  <span className="text-primary inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+                    READ ARTICLE <ArrowRight className="w-3.5 h-3.5" />
+                  </span>
                 </div>
               </Link>
-            </motion.div>
-          )}
-
-          {/* Article Grid */}
-          {gridPosts.length === 0 ? (
-            <div className="text-center py-16 bg-white border border-[#E3DDD3] rounded-2xl">
-              <BookOpen className="w-10 h-10 text-slate-300 mx-auto mb-3" />
-              <h3 className="text-base font-bold text-[#18191C]">No matching articles found</h3>
-              <p className="text-xs text-[#5C5D61] mt-1">
-                Try clearing your search or selecting a different category.
-              </p>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {gridPosts.map((post, idx) => (
-                <motion.div
-                  key={post.slug}
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.35, delay: idx * 0.05 }}
-                >
-                  <Link
-                    href={`/blogs/${post.slug}`}
-                    className="group h-full flex flex-col bg-white border border-[#E3DDD3] rounded-2xl overflow-hidden shadow-xs hover:shadow-md hover:border-primary/40 transition-all"
-                  >
-                    <div className="relative h-48 bg-slate-100 overflow-hidden">
-                      <img
-                        src={post.coverImage}
-                        alt={post.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                      />
-                      <span className="absolute top-3 left-3 bg-white/95 backdrop-blur-xs text-[#18191C] text-[10px] font-bold px-2.5 py-1 rounded-sm border border-[#E3DDD3]">
-                        {post.category}
-                      </span>
-                    </div>
-
-                    <div className="p-6 flex-1 flex flex-col justify-between">
-                      <div>
-                        <div className="flex items-center gap-2 text-[11px] text-[#5C5D61] mb-2.5">
-                          <span className="flex items-center gap-1">
-                            <Calendar className="w-3 h-3" /> {post.publishedAt}
-                          </span>
-                          <span>•</span>
-                          <span className="flex items-center gap-1">
-                            <Clock className="w-3 h-3" /> {post.readTime}
-                          </span>
-                        </div>
-
-                        <h3 className="text-lg font-bold text-[#18191C] group-hover:text-primary transition-colors leading-snug mb-2.5">
-                          {post.title}
-                        </h3>
-
-                        <p className="text-xs text-[#5C5D61] leading-relaxed line-clamp-3 mb-4">
-                          {post.excerpt}
-                        </p>
-                      </div>
-
-                      <div className="pt-4 border-t border-[#E3DDD3]/60 flex items-center justify-between text-xs">
-                        <span className="font-medium text-[#18191C]">
-                          {post.author.name}
-                        </span>
-                        <span className="font-semibold text-primary inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                          Read <ArrowRight className="w-3 h-3" />
-                        </span>
-                      </div>
-                    </div>
-                  </Link>
-                </motion.div>
-              ))}
-            </div>
-          )}
+            ))}
+          </div>
         </div>
       </section>
     </div>
