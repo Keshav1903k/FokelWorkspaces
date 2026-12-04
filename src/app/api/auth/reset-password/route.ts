@@ -54,7 +54,7 @@ export async function POST(req: Request) {
           data: { passwordHash },
           select: { id: true, name: true, email: true, role: true },
         }),
-        1500
+        6000
       );
     } catch (e) {
       console.warn("[Reset Password] Database update skipped / timed out:", e);

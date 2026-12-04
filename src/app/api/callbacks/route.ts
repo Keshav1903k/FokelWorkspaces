@@ -44,7 +44,7 @@ export async function POST(request: Request) {
             where: { id: workspaceId },
             select: { title: true },
           }),
-          1500
+          6000
         );
         if (ws) workspaceTitle = ws.title;
       } catch (e) {
@@ -65,7 +65,7 @@ export async function POST(request: Request) {
             status: "NEW",
           },
         }),
-        1500
+        6000
       );
     } catch (dbErr) {
       console.warn("[Database Offline / Callback processed offline]:", dbErr);

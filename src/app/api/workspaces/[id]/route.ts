@@ -3,6 +3,8 @@ import { getWorkspaceByIdOrSlug } from "@/server/services/workspace.service";
 import { auth } from "@/auth";
 import { db } from "@/server/db";
 
+export const dynamic = "force-dynamic";
+
 export async function GET(
   req: Request,
   { params }: { params: Promise<{ id: string }> }
@@ -18,7 +20,11 @@ export async function GET(
       return NextResponse.json({ error: "Workspace not found" }, { status: 404 });
     }
 
-    return NextResponse.json(workspace);
+    return NextResponse.json(workspace, {
+      headers: {
+        "Cache-Control": "no-store, no-cache, must-revalidate",
+      },
+    });
   } catch (error) {
     console.error("[Workspace Detail API Error]:", error);
     return NextResponse.json(

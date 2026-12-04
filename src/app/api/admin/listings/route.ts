@@ -6,6 +6,8 @@ import {
 } from "@/server/services/admin.service";
 import { z } from "zod";
 
+export const dynamic = "force-dynamic";
+
 const createPropertySchema = z.object({
   title: z.string().min(3, "Property title must be at least 3 characters"),
   type: z.enum(["COWORKING", "MANAGED_OFFICE", "COMMERCIAL_OFFICE", "VIRTUAL_OFFICE"]),

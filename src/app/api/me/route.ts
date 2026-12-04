@@ -31,7 +31,7 @@ export async function GET() {
               },
             },
           }),
-          1500
+          6000
         );
       }
     } catch (e) {

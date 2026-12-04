@@ -22,6 +22,57 @@ import Link from "next/link";
 
 interface WorkspaceDetailViewProps {
   idOrSlug: string;
+  initialSpace?: any;
+}
+
+const PLACEHOLDER_IMAGE = "https://images.unsplash.com/photo-1497215728101-856f4ea42174";
+
+function formatSpaceType(type?: string | null): string {
+  if (type === "COWORKING") return "Coworking Space";
+  if (type === "VIRTUAL_OFFICE") return "Virtual Office";
+  if (type === "MANAGED_OFFICE") return "Managed Office";
+  if (type === "COMMERCIAL_OFFICE") return "Commercial / Office Space";
+  return type || "Workspace";
+}
+
+function normalizeSpaceData(data: any) {
+  const mappedImages = Array.isArray(data.images)
+    ? data.images
+        .map((im: any) => (typeof im === "string" ? im : im?.url))
+        .filter((u: any): u is string => typeof u === "string" && u.trim().length > 0)
+    : data.primaryImage || data.image
+    ? [data.primaryImage || data.image]
+    : [];
+
+  const primary = mappedImages[0] || data.primaryImage || data.image || PLACEHOLDER_IMAGE;
+
+  const mappedAmenities = Array.isArray(data.amenities)
+    ? data.amenities
+        .map((a: any) => a?.amenity?.name || a?.name || (typeof a === "string" ? a : ""))
+        .filter((name: string) => Boolean(name))
+    : [];
+
+  return {
+    id: data.id,
+    slug: data.slug,
+    title: data.title,
+    city: data.city,
+    locality: data.locality || data.location || "",
+    location: data.location || data.locality || "",
+    address: data.address || "",
+    pincode: data.pincode || "",
+    capacity: data.capacity,
+    type: formatSpaceType(data.type),
+    price:
+      data.price ||
+      data.priceDisplay ||
+      (data.priceMonthly ? `₹${data.priceMonthly}/mo` : "Contact for pricing"),
+    rating: data.rating || 4.8,
+    image: primary,
+    images: mappedImages.length > 0 ? mappedImages : [primary],
+    description: data.description || "",
+    amenities: mappedAmenities,
+  };
 }
 
 const DEFAULT_AMENITIES = [
@@ -35,9 +86,12 @@ const DEFAULT_AMENITIES = [
   "Printing & Scanning Credits"
 ];
 
-export function WorkspaceDetailView({ idOrSlug }: WorkspaceDetailViewProps) {
-  // Find initial space synchronously from WORKSPACES by shortId, slug, id, or url
+export function WorkspaceDetailView({ idOrSlug, initialSpace }: WorkspaceDetailViewProps) {
+  // Prefer server-fetched live DB data; fall back to WORKSPACES only if initialSpace wasn't provided
   const [space, setSpace] = useState<any>(() => {
+    if (initialSpace) {
+      return normalizeSpaceData(initialSpace);
+    }
     const target = (idOrSlug || "").toLowerCase().trim();
     return (
       WORKSPACES.find(
@@ -51,8 +105,14 @@ export function WorkspaceDetailView({ idOrSlug }: WorkspaceDetailViewProps) {
       ) || WORKSPACES[0]
     );
   });
-  const [selectedImage, setSelectedImage] = useState<string>("");
-  const [loading, setLoading] = useState(true);
+  const [selectedImage, setSelectedImage] = useState<string>(() => {
+    if (initialSpace) {
+      const normalized = normalizeSpaceData(initialSpace);
+      return normalized.images[0] || "";
+    }
+    return "";
+  });
+  const [loading, setLoading] = useState(!initialSpace);
   const [notFoundError, setNotFoundError] = useState(false);
   const [bookingSuccess, setBookingSuccess] = useState(false);
   const [bookingError, setBookingError] = useState("");
@@ -67,7 +127,7 @@ export function WorkspaceDetailView({ idOrSlug }: WorkspaceDetailViewProps) {
     let isMounted = true;
     async function fetchSpace() {
       try {
-        const res = await fetch(`/api/workspaces/${idOrSlug}`);
+        const res = await fetch(`/api/workspaces/${idOrSlug}`, { cache: "no-store" });
         if (res.status === 404 && isMounted) {
           setNotFoundError(true);
           setLoading(false);
@@ -76,42 +136,11 @@ export function WorkspaceDetailView({ idOrSlug }: WorkspaceDetailViewProps) {
         if (res.ok) {
           const data = await res.json();
           if (data && (data.id || data.slug) && isMounted) {
-            setSpace({
-              id: data.id,
-              slug: data.slug,
-              title: data.title,
-              city: data.city,
-              locality: data.location,
-              location: data.location,
-              address: data.address,
-              pincode: data.pincode,
-              capacity: data.capacity,
-              type:
-                data.type === "COWORKING"
-                  ? "Coworking Space"
-                  : data.type === "VIRTUAL_OFFICE"
-                  ? "Virtual Office"
-                  : data.type === "MANAGED_OFFICE"
-                  ? "Managed Office"
-                  : data.type === "COMMERCIAL_OFFICE"
-                  ? "Commercial / Office Space"
-                  : data.type,
-              price: data.priceDisplay || (data.priceMonthly ? `₹${data.priceMonthly}/mo` : "Contact for pricing"),
-              rating: data.rating || 4.8,
-              image:
-                data.images?.[0]?.url ||
-                data.primaryImage ||
-                space.image ||
-                "https://images.unsplash.com/photo-1497215728101-856f4ea42174",
-              images:
-                data.images && data.images.length > 0
-                  ? data.images.map((im: any) => (typeof im === "string" ? im : im.url))
-                  : space.images || [space.image],
-              description: data.description || space.description,
-              amenities: (data.amenities && data.amenities.length > 0)
-                ? data.amenities.map((a: any) => a.amenity?.name || a.name || a)
-                : space.amenities,
-            });
+            const nextSpace = normalizeSpaceData(data);
+            setSpace(nextSpace);
+            setSelectedImage((prev) =>
+              prev && nextSpace.images.includes(prev) ? prev : nextSpace.images[0] || ""
+            );
           }
         }
       } catch (err) {

@@ -289,8 +289,10 @@ export async function getAdminListingDetail(id: string) {
 
   try {
     const listing = await withDbTimeout(
-      db.workspace.findUnique({
-        where: { id },
+      db.workspace.findFirst({
+        where: {
+          OR: [{ id }, { slug: id }, { slug: id.toLowerCase() }],
+        },
         include: {
           partner: {
             select: { id: true, name: true, email: true },
@@ -314,7 +316,7 @@ export async function getAdminListingDetail(id: string) {
           },
         },
       }),
-      1500
+      6000
     );
 
     if (listing) {
@@ -392,42 +394,49 @@ export async function adminCreateListing(adminUserId: string, data: AdminPropert
           reviewedAt: new Date(),
         },
       }),
-      1500
+      6000
     );
 
     if (dbCreated) {
       dbRecordId = dbCreated.id;
 
-      for (let i = 0; i < finalImages.length; i++) {
-        await db.workspaceImage.create({
-          data: {
-            workspaceId: dbCreated.id,
-            url: finalImages[i],
-            order: i,
-            isPrimary: i === 0,
-          },
-        });
+      if (finalImages.length > 0) {
+        await withDbTimeout(
+          db.workspaceImage.createMany({
+            data: finalImages.map((url, idx) => ({
+              workspaceId: dbCreated.id,
+              url,
+              order: idx,
+              isPrimary: idx === 0,
+            })),
+          }),
+          6000
+        );
       }
 
-      for (const name of amenitiesList) {
-        const amenity = await db.amenity.upsert({
-          where: { name },
-          update: {},
-          create: { name, category: "General" },
-        });
-        await db.workspaceAmenity.upsert({
-          where: {
-            workspaceId_amenityId: {
+      if (amenitiesList.length > 0) {
+        const amenityRows = await withDbTimeout(
+          Promise.all(
+            amenitiesList.map((name) =>
+              db.amenity.upsert({
+                where: { name },
+                update: {},
+                create: { name, category: "General" },
+              })
+            )
+          ),
+          6000
+        );
+        await withDbTimeout(
+          db.workspaceAmenity.createMany({
+            data: amenityRows.map((a) => ({
               workspaceId: dbCreated.id,
-              amenityId: amenity.id,
-            },
-          },
-          update: {},
-          create: {
-            workspaceId: dbCreated.id,
-            amenityId: amenity.id,
-          },
-        });
+              amenityId: a.id,
+            })),
+            skipDuplicates: true,
+          }),
+          6000
+        );
       }
 
       if (!adminUserId.startsWith("admin-")) {
@@ -444,8 +453,11 @@ export async function adminCreateListing(adminUserId: string, data: AdminPropert
         });
       }
     }
-  } catch (err) {
-    console.warn("[Admin Create Listing] Database offline, persisting to local workspace store:", err);
+  } catch (err: any) {
+    console.warn("[Admin Create Listing] Database error:", err);
+    if (process.env.VERCEL) {
+      throw new Error(err?.message || "Failed to persist new property to database.");
+    }
   }
 
   const nowIso = new Date().toISOString();
@@ -503,9 +515,9 @@ export async function adminUpdateListing(
   try {
     const existingDb = await withDbTimeout(
       db.workspace.findFirst({
-        where: { OR: [{ id: listingId }, { slug: listingId }] },
+        where: { OR: [{ id: listingId }, { slug: listingId }, { slug: listingId.toLowerCase() }] },
       }),
-      4000
+      6000
     );
 
     if (existingDb) {
@@ -529,37 +541,57 @@ export async function adminUpdateListing(
             ...(data.status !== undefined && { status: data.status as ListingStatus }),
           },
         }),
-        4000
+        6000
       );
 
-      if (imageUrls) {
-        await db.workspaceImage.deleteMany({ where: { workspaceId: existingDb.id } });
-        for (let i = 0; i < imageUrls.length; i++) {
-          await db.workspaceImage.create({
-            data: {
-              workspaceId: existingDb.id,
-              url: imageUrls[i],
-              order: i,
-              isPrimary: i === 0,
-            },
-          });
+      if (imageUrls !== undefined) {
+        await withDbTimeout(
+          db.workspaceImage.deleteMany({ where: { workspaceId: existingDb.id } }),
+          6000
+        );
+        if (imageUrls.length > 0) {
+          await withDbTimeout(
+            db.workspaceImage.createMany({
+              data: imageUrls.map((url, idx) => ({
+                workspaceId: existingDb.id,
+                url,
+                order: idx,
+                isPrimary: idx === 0,
+              })),
+            }),
+            6000
+          );
         }
       }
 
-      if (amenitiesList) {
-        await db.workspaceAmenity.deleteMany({ where: { workspaceId: existingDb.id } });
-        for (const name of amenitiesList) {
-          const amenity = await db.amenity.upsert({
-            where: { name },
-            update: {},
-            create: { name, category: "General" },
-          });
-          await db.workspaceAmenity.create({
-            data: {
-              workspaceId: existingDb.id,
-              amenityId: amenity.id,
-            },
-          });
+      if (amenitiesList !== undefined) {
+        await withDbTimeout(
+          db.workspaceAmenity.deleteMany({ where: { workspaceId: existingDb.id } }),
+          6000
+        );
+        if (amenitiesList.length > 0) {
+          const amenityRows = await withDbTimeout(
+            Promise.all(
+              amenitiesList.map((name) =>
+                db.amenity.upsert({
+                  where: { name },
+                  update: {},
+                  create: { name, category: "General" },
+                })
+              )
+            ),
+            6000
+          );
+          await withDbTimeout(
+            db.workspaceAmenity.createMany({
+              data: amenityRows.map((a) => ({
+                workspaceId: existingDb.id,
+                amenityId: a.id,
+              })),
+              skipDuplicates: true,
+            }),
+            6000
+          );
         }
       }
 
@@ -577,8 +609,11 @@ export async function adminUpdateListing(
         });
       }
     }
-  } catch (err) {
-    console.warn("[Admin Update Listing] Database offline, saving override to local store:", err);
+  } catch (err: any) {
+    console.warn("[Admin Update Listing] Database error:", err);
+    if (process.env.VERCEL) {
+      throw new Error(err?.message || "Failed to persist property update to database.");
+    }
   }
 
   const mergedRecord: StoredWorkspaceRecord = {
@@ -621,7 +656,7 @@ export async function adminUpdateListing(
     revalidatePath("/admin/listings");
     revalidatePath(`/admin/listings/${listingId}`);
     revalidatePath("/workspaces");
-    revalidatePath("/");
+    revalidatePath("/", "layout");
   } catch {}
 
   return dbUpdated || formatFallbackListingRow(mergedRecord);
@@ -637,13 +672,16 @@ export async function adminDeleteListing(listingId: string, adminUserId: string)
 
   try {
     const existingDb = await withDbTimeout(
-      db.workspace.findUnique({ where: { id: listingId }, select: { id: true, title: true } }),
-      1500
+      db.workspace.findFirst({
+        where: { OR: [{ id: listingId }, { slug: listingId }, { slug: listingId.toLowerCase() }] },
+        select: { id: true, title: true },
+      }),
+      6000
     );
     if (existingDb) {
       await withDbTimeout(
-        db.workspace.delete({ where: { id: listingId } }),
-        1500
+        db.workspace.delete({ where: { id: existingDb.id } }),
+        6000
       );
       if (!adminUserId.startsWith("admin-")) {
         await db.auditLog.create({
@@ -652,15 +690,18 @@ export async function adminDeleteListing(listingId: string, adminUserId: string)
             actorId: adminUserId,
             action: "LISTING_DELETE",
             entityType: "WORKSPACE",
-            entityId: listingId,
+            entityId: existingDb.id,
             metadata: { title: existingDb.title },
             details: `Admin deleted property "${existingDb.title}"`,
           },
         });
       }
     }
-  } catch (err) {
-    console.warn("[Admin Delete Listing] Database offline, removing from local store:", err);
+  } catch (err: any) {
+    console.warn("[Admin Delete Listing] Database error:", err);
+    if (process.env.VERCEL) {
+      throw new Error(err?.message || "Failed to delete property from database.");
+    }
   }
 
   deleteStoredWorkspace(listingId);
@@ -669,7 +710,7 @@ export async function adminDeleteListing(listingId: string, adminUserId: string)
     revalidatePath("/admin");
     revalidatePath("/admin/listings");
     revalidatePath("/workspaces");
-    revalidatePath("/");
+    revalidatePath("/", "layout");
   } catch {}
 
   return { deleted: true, id: listingId, title: existingFallback?.title || listingId };
@@ -690,7 +731,7 @@ export async function approveListing(listingId: string, adminUserId: string) {
           partner: { select: { email: true, name: true } },
         },
       }),
-      1500
+      6000
     );
 
     if (workspace) {
@@ -783,7 +824,7 @@ export async function rejectListing(
           partner: { select: { email: true, name: true } },
         },
       }),
-      1500
+      6000
     );
 
     if (workspace) {
@@ -900,7 +941,7 @@ export async function getAdminBookings(params: {
           },
         }),
       ]),
-      1500
+      6000
     );
 
     return {
@@ -1014,7 +1055,7 @@ export async function getAdminCallbacks(params: {
           },
         }),
       ]),
-      1500
+      6000
     );
 
     return {
@@ -1111,7 +1152,7 @@ export async function getAdminAuditLogs(params: {
           },
         }),
       ]),
-      1500
+      6000
     );
 
     return {

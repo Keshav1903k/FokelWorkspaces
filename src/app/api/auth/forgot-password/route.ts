@@ -23,7 +23,7 @@ export async function POST(req: Request) {
           where: { email },
           select: { id: true, name: true, email: true },
         }),
-        1500
+        6000
       );
     } catch (e) {
       console.warn("[Forgot Password] Database lookup timed out / skipped:", e);

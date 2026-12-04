@@ -27,7 +27,7 @@ export async function POST(req: Request) {
         db.user.findUnique({
           where: { email: normalizedEmail },
         }),
-        1500
+        6000
       );
     } catch (dbErr) {
       console.warn("[Database Offline / User check skipped in DB]:", dbErr);
@@ -67,7 +67,7 @@ export async function POST(req: Request) {
             createdAt: true,
           },
         }),
-        1500
+        6000
       );
     } catch (dbErr) {
       console.warn("[Database Offline / Registration saved to local store]:", dbErr);

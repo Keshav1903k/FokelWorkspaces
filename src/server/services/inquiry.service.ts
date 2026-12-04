@@ -30,7 +30,7 @@ export async function createInquiry(input: InquiryInput, userId?: string) {
           status: "NEW",
         },
       }),
-      1500
+      6000
     );
   } catch (dbErr) {
     console.warn("[Database Offline / Lead processed via direct notification]:", dbErr);
@@ -111,7 +111,7 @@ export async function createServiceRequest(input: ServiceRequestInput, userId?: 
           status: "PENDING",
         },
       }),
-      1500
+      6000
     );
   } catch (dbErr) {
     console.warn("[Database Offline / Service Request processed offline]:", dbErr);
@@ -153,7 +153,7 @@ export async function subscribeNewsletter(input: NewsletterInput) {
           isActive: true,
         },
       }),
-      1500
+      6000
     );
   } catch (dbErr) {
     console.warn("[Database Offline / Newsletter subscription stored]:", dbErr);

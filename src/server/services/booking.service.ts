@@ -12,7 +12,7 @@ export async function createTourBooking(input: CreateBookingInput, userId?: stri
       db.workspace.findUnique({
         where: { id: input.workspaceId },
       }),
-      1500
+      6000
     );
   } catch (e) {
     console.warn("[Database Offline / Looking up workspace in local data]:", e);
@@ -47,7 +47,7 @@ export async function createTourBooking(input: CreateBookingInput, userId?: stri
           status: { not: BookingStatus.CANCELLED },
         },
       }),
-      1500
+      6000
     );
 
     if (existing) {
@@ -85,7 +85,7 @@ export async function createTourBooking(input: CreateBookingInput, userId?: stri
           },
         },
       }),
-      1500
+      6000
     );
   } catch (dbErr) {
     console.warn("[Database Offline / Booking created offline]:", dbErr);

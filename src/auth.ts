@@ -72,7 +72,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
             db.user.findUnique({
               where: { email },
             }),
-            1500
+            6000
           );
         } catch (dbErr) {
           console.warn("[Auth] Database query timed out / offline, trying local store");

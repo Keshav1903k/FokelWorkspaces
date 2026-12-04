@@ -2,6 +2,8 @@ import { WorkspaceDetailView } from "@/components/workspaces/WorkspaceDetailView
 import { getWorkspaceByIdOrSlug } from "@/server/services/workspace.service";
 import { notFound } from "next/navigation";
 
+export const dynamic = "force-dynamic";
+
 export default async function WorkspaceDetailPage({
   params,
 }: {
@@ -15,5 +17,6 @@ export default async function WorkspaceDetailPage({
   if (!workspace) {
     notFound();
   }
-  return <WorkspaceDetailView idOrSlug={id} />;
+  const initialSpace = JSON.parse(JSON.stringify(workspace));
+  return <WorkspaceDetailView idOrSlug={id} initialSpace={initialSpace} />;
 }

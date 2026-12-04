@@ -139,7 +139,7 @@ export async function getWorkspaces(filters: WorkspaceFilterInput) {
           },
         }),
       ]),
-      4000
+      6000
     );
 
     if (unfilteredTotal === 0) {
@@ -233,42 +233,70 @@ export async function getWorkspaces(filters: WorkspaceFilterInput) {
   }
 }
 
-export async function getWorkspaceByIdOrSlug(idOrSlug: string) {
+export async function getWorkspaceByIdOrSlug(idOrSlug: string, publicOnly = true) {
+  const cleanTarget = (idOrSlug || "").trim();
+  const lowerTarget = cleanTarget.toLowerCase();
+
   try {
-    const workspace = await withDbTimeout(
-      db.workspace.findFirst({
-        where: {
-          OR: [{ id: idOrSlug }, { slug: idOrSlug }],
-        },
-        include: {
-          images: {
-            orderBy: { order: "asc" },
+    const [totalAll, workspace] = await withDbTimeout(
+      Promise.all([
+        db.workspace.count(),
+        db.workspace.findFirst({
+          where: {
+            OR: [
+              { id: cleanTarget },
+              { slug: cleanTarget },
+              { slug: lowerTarget },
+            ],
           },
-          amenities: {
-            include: {
-              amenity: true,
+          include: {
+            images: {
+              orderBy: { order: "asc" },
+            },
+            amenities: {
+              include: {
+                amenity: true,
+              },
+            },
+            partner: {
+              select: {
+                id: true,
+                name: true,
+                email: true,
+                image: true,
+              },
+            },
+            reviews: {
+              orderBy: { createdAt: "desc" },
+              take: 10,
             },
           },
-          partner: {
-            select: {
-              id: true,
-              name: true,
-              email: true,
-              image: true,
-            },
-          },
-          reviews: {
-            orderBy: { createdAt: "desc" },
-            take: 10,
-          },
-        },
-      }),
-      1500
+        }),
+      ]),
+      6000
     );
 
-    if (workspace) {
+    // If database has seeded workspaces: strictly obey DB state (deleted or unpublished = null)
+    if (totalAll > 0) {
+      if (!workspace) {
+        return null;
+      }
+      if (
+        publicOnly &&
+        workspace.status !== ListingStatus.PUBLISHED &&
+        workspace.status !== ListingStatus.APPROVED
+      ) {
+        return null;
+      }
+
+      const staticMatch = WORKSPACES.find(
+        (b) => b.id === workspace.id || b.shortId?.toLowerCase() === workspace.slug || b.slug === workspace.slug
+      );
+
       return {
         ...workspace,
+        shortId: staticMatch?.shortId,
+        url: staticMatch?.url,
         priceMonthly: workspace.priceMonthly ? Number(workspace.priceMonthly) : null,
         priceDaily: workspace.priceDaily ? Number(workspace.priceDaily) : null,
         priceHourly: workspace.priceHourly ? Number(workspace.priceHourly) : null,
@@ -285,6 +313,9 @@ export async function getWorkspaceByIdOrSlug(idOrSlug: string) {
 
   const found = findEffectiveWorkspace(idOrSlug);
   if (found) {
+    if (publicOnly && found.status !== "PUBLISHED" && found.status !== "APPROVED") {
+      return null;
+    }
     return formatStoredWorkspace(found);
   }
 
@@ -301,18 +332,22 @@ export async function getDistinctCities() {
           id: true,
         },
       }),
-      1500
+      6000
     );
 
-    return cities.map((c) => ({
-      city: c.city,
-      count: c._count.id,
-    }));
+    if (cities.length > 0) {
+      return cities.map((c) => ({
+        city: c.city,
+        count: c._count.id,
+      }));
+    }
   } catch (error) {
-    const counts: Record<string, number> = {};
-    getEffectiveWorkspaces(false).forEach((w) => {
-      counts[w.city] = (counts[w.city] || 0) + 1;
-    });
-    return Object.entries(counts).map(([city, count]) => ({ city, count }));
+    // Fallback below
   }
+
+  const counts: Record<string, number> = {};
+  getEffectiveWorkspaces(false).forEach((w) => {
+    counts[w.city] = (counts[w.city] || 0) + 1;
+  });
+  return Object.entries(counts).map(([city, count]) => ({ city, count }));
 }

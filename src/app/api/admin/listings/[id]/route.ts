@@ -9,6 +9,8 @@ import {
 } from "@/server/services/admin.service";
 import { z } from "zod";
 
+export const dynamic = "force-dynamic";
+
 const listingActionSchema = z.discriminatedUnion("action", [
   z.object({
     action: z.literal("APPROVE"),

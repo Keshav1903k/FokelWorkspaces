@@ -13,7 +13,7 @@ export function FeaturedOfficeSpaces() {
 
   useEffect(() => {
     let active = true;
-    fetch("/api/workspaces?limit=4")
+    fetch("/api/workspaces?limit=4", { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (!active || !data) return;

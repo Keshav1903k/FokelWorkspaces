@@ -50,7 +50,7 @@ function WorkspacesPageContent() {
         if (searchParam) params.set("search", searchParam);
         params.set("limit", "200");
 
-        const res = await fetch(`/api/workspaces?${params.toString()}`);
+        const res = await fetch(`/api/workspaces?${params.toString()}`, { cache: "no-store" });
         if (res.ok) {
           const data = await res.json();
           if (data.items && Array.isArray(data.items)) {

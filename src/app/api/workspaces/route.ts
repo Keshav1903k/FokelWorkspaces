@@ -5,6 +5,8 @@ import { submitPartnerListing } from "@/server/services/partner.service";
 import { auth } from "@/auth";
 import { db } from "@/server/db";
 
+export const dynamic = "force-dynamic";
+
 function normalizeWorkspaceType(typeStr?: string | null): string | undefined {
   if (!typeStr || typeStr === "All") return undefined;
   const upper = typeStr.toUpperCase().replace(/\s+/g, "_");
@@ -40,7 +42,11 @@ export async function GET(req: Request) {
     }
 
     const data = await getWorkspaces(parsed.data);
-    return NextResponse.json(data);
+    return NextResponse.json(data, {
+      headers: {
+        "Cache-Control": "no-store, no-cache, must-revalidate",
+      },
+    });
   } catch (error) {
     console.error("[Workspaces API Error]:", error);
     return NextResponse.json(
