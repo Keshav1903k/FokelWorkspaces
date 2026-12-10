@@ -32,7 +32,6 @@ const TAG_SECTIONS: TagSection[] = [
       { label: "Coworking Space in Saket", href: "/workspaces?city=Delhi+NCR&search=Saket&type=COWORKING" },
       { label: "Coworking Space in Aerocity", href: "/workspaces?city=Delhi+NCR&search=Aerocity&type=COWORKING" },
       { label: "Coworking Space in Sector 62 Noida", href: "/workspaces?city=Delhi+NCR&search=Sector+62&type=COWORKING" },
-      { label: "Coworking Space in Sector 39 Gurugram", href: "/workspaces?city=Delhi+NCR&search=Sector+39&type=COWORKING" },
       { label: "Coworking Space in Udyog Vihar", href: "/workspaces?city=Delhi+NCR&search=Udyog+Vihar&type=COWORKING" },
       { label: "Coworking Space in Janakpuri", href: "/workspaces?city=Delhi+NCR&search=Janakpuri&type=COWORKING" },
       { label: "Coworking Space in Netaji Subhash Place", href: "/workspaces?city=Delhi+NCR&search=Netaji+Subhash+Place&type=COWORKING" },

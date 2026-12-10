@@ -4,18 +4,9 @@ import { workspaceFilterSchema, workspaceCreateSchema } from "@/lib/validations/
 import { submitPartnerListing } from "@/server/services/partner.service";
 import { auth } from "@/auth";
 import { db } from "@/server/db";
+import { normalizeWorkspaceType } from "@/lib/workspace-type";
 
 export const dynamic = "force-dynamic";
-
-function normalizeWorkspaceType(typeStr?: string | null): string | undefined {
-  if (!typeStr || typeStr === "All") return undefined;
-  const upper = typeStr.toUpperCase().replace(/\s+/g, "_");
-  if (upper === "COWORKING_SPACE" || upper === "COWORKING") return "COWORKING";
-  if (upper === "MANAGED_OFFICE" || upper === "MANAGED_OFFICES") return "MANAGED_OFFICE";
-  if (upper === "COMMERCIAL_OFFICE" || upper === "COMMERCIAL_SPACES" || upper === "COMMERCIAL_SPACE") return "COMMERCIAL_OFFICE";
-  if (upper === "VIRTUAL_OFFICE" || upper === "VIRTUAL_OFFICES") return "VIRTUAL_OFFICE";
-  return upper;
-}
 
 export async function GET(req: Request) {
   try {

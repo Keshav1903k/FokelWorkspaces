@@ -4,20 +4,41 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { MapPin, Building, ArrowRight, ChevronDown } from "lucide-react";
 import { CITIES, WORKSPACE_TYPES } from "@/constants/data";
+import { formatSearchTypeOption } from "@/lib/workspace-type";
 import { useRouter } from "next/navigation";
 
-export function AdvancedSearch({ className = "" }: { className?: string }) {
+export function AdvancedSearch({
+  className = "",
+  initialCity,
+  initialType,
+}: {
+  className?: string;
+  initialCity?: string;
+  initialType?: string;
+}) {
   const router = useRouter();
-  const [selectedCity, setSelectedCity] = useState("Delhi NCR");
-  const [selectedType, setSelectedType] = useState("Coworking Space");
-  const [isCitySelected, setIsCitySelected] = useState(false);
-  const [isTypeSelected, setIsTypeSelected] = useState(false);
+  const hasInitialCity = Boolean(initialCity && initialCity !== "All");
+  const hasInitialType = Boolean(initialType && initialType !== "All");
+  const [selectedCity, setSelectedCity] = useState(hasInitialCity ? initialCity! : "Delhi NCR");
+  const [selectedType, setSelectedType] = useState(
+    hasInitialType ? formatSearchTypeOption(initialType) : "Coworking Space"
+  );
+  const [isCitySelected, setIsCitySelected] = useState(hasInitialCity);
+  const [isTypeSelected, setIsTypeSelected] = useState(hasInitialType);
   const [cityOpen, setCityOpen] = useState(false);
   const [typeOpen, setTypeOpen] = useState(false);
 
-  // Check URL parameters on mount
+  // Sync URL parameters on mount or when props change
   useEffect(() => {
-    if (typeof window !== "undefined") {
+    if (hasInitialCity) {
+      setSelectedCity(initialCity!);
+      setIsCitySelected(true);
+    }
+    if (hasInitialType) {
+      setSelectedType(formatSearchTypeOption(initialType));
+      setIsTypeSelected(true);
+    }
+    if (!initialCity && !initialType && typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
       const city = params.get("city");
       const type = params.get("type");
@@ -26,11 +47,11 @@ export function AdvancedSearch({ className = "" }: { className?: string }) {
         setIsCitySelected(true);
       }
       if (type) {
-        setSelectedType(type);
+        setSelectedType(formatSearchTypeOption(type));
         setIsTypeSelected(true);
       }
     }
-  }, []);
+  }, [hasInitialCity, hasInitialType, initialCity, initialType]);
 
   const handleSearch = () => {
     const params = new URLSearchParams();
@@ -41,10 +62,15 @@ export function AdvancedSearch({ className = "" }: { className?: string }) {
   };
 
   const handleQuickCitySelect = (city: string) => {
-    setSelectedCity(city);
+    const isDelhiNcrSubHub = city === "Gurugram" || city === "Noida";
+    const targetCity = isDelhiNcrSubHub ? "Delhi NCR" : city;
+    setSelectedCity(targetCity);
     setIsCitySelected(true);
     const params = new URLSearchParams();
-    params.set("city", city);
+    params.set("city", targetCity);
+    if (isDelhiNcrSubHub) {
+      params.set("search", city);
+    }
     params.set("scroll", "true");
     router.push(`/workspaces?${params.toString()}`);
   };
