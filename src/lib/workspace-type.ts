@@ -20,7 +20,7 @@ export function normalizeWorkspaceType(typeStr?: string | null): WorkspaceEnumTy
 
   if (normalized.includes("COWORK")) return "COWORKING";
   if (normalized.includes("VIRTUAL")) return "VIRTUAL_OFFICE";
-  if (normalized.includes("MANAGED")) return "MANAGED_OFFICE";
+  if (normalized.includes("MANAGED") || normalized.includes("PRIVATE")) return "MANAGED_OFFICE";
   if (normalized.includes("COMMERCIAL") || normalized.includes("OFFICE_SPACE")) {
     return "COMMERCIAL_OFFICE";
   }

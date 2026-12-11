@@ -49,10 +49,10 @@ export function Footer() {
               Explore spaces
             </h4>
             <ul className="flex flex-col gap-2 text-white/70">
-              <li><Link href="/workspaces?type=Coworking+Space" className="hover:text-white transition-colors">Coworking spaces</Link></li>
-              <li><Link href="/workspaces?type=Managed+Office" className="hover:text-white transition-colors">Managed office suites</Link></li>
-              <li><Link href="/workspaces?type=Private+Office" className="hover:text-white transition-colors">Private cabins</Link></li>
-              <li><Link href="/workspaces?type=Virtual+Office" className="hover:text-white transition-colors">Virtual offices</Link></li>
+              <li><Link href="/workspaces?type=COWORKING" className="hover:text-white transition-colors">Coworking spaces</Link></li>
+              <li><Link href="/workspaces?type=MANAGED_OFFICE" className="hover:text-white transition-colors">Managed office suites</Link></li>
+              <li><Link href="/workspaces?type=MANAGED_OFFICE" className="hover:text-white transition-colors">Private cabins</Link></li>
+              <li><Link href="/workspaces?type=VIRTUAL_OFFICE" className="hover:text-white transition-colors">Virtual offices</Link></li>
               <li><Link href="/workspaces" className="hover:text-white transition-colors">Meeting rooms</Link></li>
             </ul>
           </div>
@@ -63,10 +63,10 @@ export function Footer() {
             </h4>
             <ul className="flex flex-col gap-2 text-white/70">
               <li><Link href="/workspaces?city=Delhi+NCR" className="hover:text-white transition-colors">Delhi NCR</Link></li>
-              <li><Link href="/workspaces?city=Gurugram" className="hover:text-white transition-colors">Gurugram</Link></li>
+              <li><Link href="/workspaces?city=Delhi+NCR&search=Gurugram" className="hover:text-white transition-colors">Gurugram</Link></li>
               <li><Link href="/workspaces?city=Bangalore" className="hover:text-white transition-colors">Bangalore</Link></li>
               <li><Link href="/workspaces?city=Mumbai" className="hover:text-white transition-colors">Mumbai</Link></li>
-              <li><Link href="/workspaces?city=Noida" className="hover:text-white transition-colors">Noida</Link></li>
+              <li><Link href="/workspaces?city=Delhi+NCR&search=Noida" className="hover:text-white transition-colors">Noida</Link></li>
             </ul>
           </div>
 

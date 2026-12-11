@@ -23,6 +23,15 @@ export async function generateMetadata({ params }: BlogDetailPageProps): Promise
   return {
     title: `${post.title} | Officera`,
     description: post.excerpt,
+    alternates: {
+      canonical: `/blogs/${post.slug}`,
+    },
+    openGraph: {
+      title: `${post.title} | Officera`,
+      description: post.excerpt,
+      url: `/blogs/${post.slug}`,
+      type: "article",
+    },
   };
 }
 

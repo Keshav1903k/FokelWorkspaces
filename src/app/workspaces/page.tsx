@@ -93,9 +93,27 @@ export async function generateMetadata({ searchParams }: WorkspacesPageProps): P
     ? `Compare verified ${typeLabel.toLowerCase()} listings in ${locationParts}. Explore flexible desks, private cabins, and managed office suites on Officera.`
     : "Compare verified coworking desks, private office suites, managed corporate floors, and virtual office addresses across India.";
 
+  const canonicalParams = new URLSearchParams();
+  if (cityParam && cityParam !== "All") canonicalParams.set("city", cityParam);
+  if (searchParam) canonicalParams.set("search", searchParam);
+  if (canonicalType) canonicalParams.set("type", canonicalType);
+  const canonicalQuery = canonicalParams.toString();
+  const canonicalPath =
+    hasFilters && total > 0 && canonicalQuery
+      ? `/workspaces?${canonicalQuery}`
+      : "/workspaces";
+
   return {
     title,
     description,
+    alternates: {
+      canonical: canonicalPath,
+    },
+    openGraph: {
+      title,
+      description,
+      url: canonicalPath,
+    },
     robots:
       hasFilters && total === 0
         ? { index: false, follow: true }
